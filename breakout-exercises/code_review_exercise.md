@@ -33,7 +33,7 @@ def authenticate_user(username, password):
 
 def reset_password(user_id, new_password):
     conn = sqlite3.connect("users.db")
-    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" #change change password without knowing previous pass
+    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" 
     conn.execute(query)
     conn.commit()
     
@@ -99,6 +99,30 @@ Be sure to add `.env` and other secret files to `.gitignore` to prevent them fro
 
 **Priority:** Critical
 
+**🔴 SECURITY: Sensitive Information Exposure (Hardcoded Database Credentials)**
+
+**Line 20:**
+```python
+DATABASE_URL = "postgresql://admin:password123@localhost/prod"
+```
+Hardcoding database credentials directly in source code exposes sensitive information to anyone with access to the repository. If the code is ever shared, published, or compromised, attackers could gain direct access to the production database.
+
+**Impact:**  
+Attackers with access to these credentials could connect to the database, exfiltrate or modify data, escalate privileges, or disrupt service, resulting in major data breaches and system compromise.
+
+**Suggestion:**  
+Store database credentials in environment variables or a secure secrets manager, never in code. Use a `.env` file with appropriate access controls and load variables using a library such as `python-dotenv`:
+```python
+# Vulnerable code:
+DATABASE_URL = "postgresql://admin:password123@localhost/prod"
+
+# Secure code:
+import os
+DATABASE_URL = os.getenv("DATABASE_URL")
+```
+Ensure that `.env` and other secret files are added to `.gitignore` so they are never committed to version control.
+
+**Priority:** Critical
 
 **🔴 SECURITY: SQL Injection Vulnerabilty**
 **Line 25:** The query uses Python f-string formatting to interpolate user-provided input directly into the SQL statement:
@@ -155,17 +179,17 @@ For additional security, consider using a dedicated logging framework with appro
 
 
 **🔴 SECURITY: **
-**Line :** Function allows anyone to change password of a user by knowing only the username.
+**Line 36:** Function allows anyone to change password of a user by knowing only the username.
 ```python
 def reset_password(user_id, new_password):
     conn = sqlite3.connect("users.db")
-    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" #change change password without knowing previous pass
+    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" 
     conn.execute(query)
     conn.commit()
 ```
-This approach is vulnerable to attackers.
+This function allows password changes for any user, without verifying the user's identity or old password. An attacker with knowledge of a user's ID could reset their password and gain unauthorized access.
 
-**Impact:** Attacker could log in as any usernaame it obtianed, exfiltrate or modify sensitive data, or execute destructive SQL statements. This could result in data breaches, privilege escalation, or service disruption.
+**Impact:** Attackers could take over user accounts, exfiltrate or modify sensitive data, or cause service disruption. This could lead to data breaches and privilege escalation.
 
 **Suggestion:** 
 
@@ -173,19 +197,33 @@ This approach is vulnerable to attackers.
 # Vulnerable code:
 def reset_password(user_id, new_password):
     conn = sqlite3.connect("users.db")
-    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" #change change password without knowing previous pass
+    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}"
     conn.execute(query)
     conn.commit()
 
 # Secure code:
-conn = sqlite3.connect("users.db")
+# Secure code:
+def reset_password(user_id, old_password, new_password):
+    conn = sqlite3.connect("users.db")
+    # Verify old password
+    verify_query = "SELECT password FROM users WHERE id=?"
+    result = conn.execute(verify_query, (user_id,)).fetchone()
+    if result and result[0] == old_password:
+        update_query = "UPDATE users SET password=? WHERE id=?"
+        conn.execute(update_query, (new_password, user_id))
+        conn.commit()
+        print("Password updated successfully.")
+    else:
+        print("Invalid credentials. Password not changed.")
 
 ```
-
+Alternatively, require a secure reset token sent to the user's verified email, or restrict password resets to admin users with the proper permissions.
 
 **Priority:** Critical
 
+# Collaboration Note
 
+> The primary code review and security analysis for this project was conducted by Lizzie Howard, with collaborative feedback and vulnerability best practices provided by GitHub Copilot (model GPT-4).
     
 ---
 
