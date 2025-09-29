@@ -11,23 +11,21 @@
 You're reviewing this Python authentication code that has multiple security issues. Your job is to find them and provide professional feedback.
 
 ```python
-# auth_system.py - Find the security issues
+
 import requests
 import sqlite3
 import hashlib
 
-API_KEY = "sk-live-1234567890abcdef"
-DATABASE_URL = "postgresql://admin:password123@localhost/prod"
+API_KEY = "sk-live-1234567890abcdef"  
+DATABASE_URL = "postgresql://admin:password123@localhost/prod" #
 DEBUG_MODE = True
 
 def authenticate_user(username, password):
     conn = sqlite3.connect("users.db")
     query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
-    
     result = conn.execute(query).fetchone()
     
-    print(f"Login attempt: {username}:{password}")
-    
+    print(f"Login attempt: {username}:{password}") 
     response = requests.post("https://api.auth.com/verify", 
                            data={"user": username, "key": API_KEY})
     
@@ -35,7 +33,7 @@ def authenticate_user(username, password):
 
 def reset_password(user_id, new_password):
     conn = sqlite3.connect("users.db")
-    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}"
+    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" #change change password without knowing previous pass
     conn.execute(query)
     conn.commit()
     
@@ -54,23 +52,141 @@ def admin_check(user_id):
 
 **Find and document at least 6 security issues** using this professional format:
 
-```markdown
-## Code Review Comments
 
-**🔴 SECURITY: [Issue Type]**
-**Line X:** [Specific problem description]
-**Impact:** [What could go wrong if exploited]
+## Code Review Comments
+**🟢 SUGGESTION: Proactive Improvement/Best Practice **
+
+**Line 14:** 
+This code would benefit from ingrating a security tool.
+
+**Impact:** 
+Implementing this suggestion can help identify security errors early, improve code quality, and reduce future technical debt.
+
 **Suggestion:** 
+
+```python
+import auth_system.py
+```
+
+**Priority:** High
+
+
+
+
+**🔴 SECURITY: Sensitive Information (API Key)**
+
+**Line 19:** The API Key is hardcoded directly in the source code:
+```python
+API_KEY = "sk-live-1234567890abcdef"  
+```
+Hardcoding secrets in source files makes it easy for attackers to discover and misuse them, esspecially if the codebase is ever shared or published. This can result in account compromise, unauthorized API access, and financial loss. 
+
+**Impact:** 
+An attacker who obtains this API key could access protected resources, impersonate the user, perform unauthorized actions, or incur unexpected costs.
+
+**Suggestion:** 
+Store secrets such as API keys in enciroment variables or dedicated secret management services, never in code. Use a '.env' file with appropriate access controls and a lbrary like 'python-dotenv' to load secrets securely: 
 ```python
 # Instead of this vulnerable code:
-vulnerable_example()
+API_KEY = "sk-live-1234567890abcdef"  
 
 # Use this secure approach:
-secure_example()
+import os
+
+API_KEY = os.gotenv("API_KEY")
 ```
-**Priority:** Critical/High/Medium/Low
+Be sure to add `.env` and other secret files to `.gitignore` to prevent them from being committed to version control.
+
+**Priority:** Critical
+
+
+**🔴 SECURITY: SQL Injection Vulnerabilty**
+**Line 25:** The query uses Python f-string formatting to interpolate user-provided input directly into the SQL statement:
+```python
+query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+```
+This approach is vulnerable to SQL injection attacks, allowing a malicious user to manipulate the query and access or modify unauthorized data.
+
+**Impact:** Attacker could log in as any user, exfiltrate or modify sensitive data, or execute destructive SQL statements. This could result in data breaches, privilege escalation, or service disruption.
+
+**Suggestion:** 
+Use parmeterized queries to safely handle user input and prevent SWL injection:
+```python
+# Vulnerable code:
+conn = sqlite3.connect("users.db")
+query = f"SELECT * FROM users WHERE username='{username}' AND password='{password}'"
+result = conn.execute(query)
+
+# Secure code:
+conn = sqlite3.connect("users.db")
+query = "SELECT * FROM users WHERE username=? AND password=?"
+result = conn.execute(query, (username, password)).fetchone()
+```
+Parameterized queries ensure user data is never executed as part of the SQL command, effectively mitigating SQL injection risks.
+
+**Priority:** Critical
+
+
+**🔴 SECURITY: Sensitive Information (Login Credentials)**
+**Line 29:** Credentials ('username' and 'password') are printed directly to the terminal.
+```python
+print(f"Login attempt: {username}:{password}")
+```
+This practice exposes sensitive authentication data to anyone with access to application logs or the terminal, increasing the risk of credential theft and unauthorized access.
+
+**Impact:** An attacker or unauthorized user with access to logs could easily obtain valid usernames and passwords, leading to account compromise, data breaches, and privilege escalation.
+
+**Suggestion:** 
+Do not log sensitive information such as passowrds, if logging is required for debugging or auditing, log only non-sensitve data and ensure those logs are securly stored.
+```python
+# Instead of this vulnerable code:
+print(f"Login attempt: {username}:{password}")
+
+# Use this secure approach:
+print(f"Login attempt: {usernae})
+```
+For additional security, consider using a dedicated logging framework with appropriate log levels, and never log secrets or credentials.
+
+**Priority:** Critical
+
+
+For additional security, consider using a dedicated logging framework with appropriate log levels, and never log secrets or credentials.
+
+
+
+**🔴 SECURITY: **
+**Line :** Function allows anyone to change password of a user by knowing only the username.
+```python
+def reset_password(user_id, new_password):
+    conn = sqlite3.connect("users.db")
+    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" #change change password without knowing previous pass
+    conn.execute(query)
+    conn.commit()
+```
+This approach is vulnerable to attackers.
+
+**Impact:** Attacker could log in as any usernaame it obtianed, exfiltrate or modify sensitive data, or execute destructive SQL statements. This could result in data breaches, privilege escalation, or service disruption.
+
+**Suggestion:** 
+
+```python
+# Vulnerable code:
+def reset_password(user_id, new_password):
+    conn = sqlite3.connect("users.db")
+    query = f"UPDATE users SET password='{new_password}' WHERE id={user_id}" #change change password without knowing previous pass
+    conn.execute(query)
+    conn.commit()
+
+# Secure code:
+conn = sqlite3.connect("users.db")
+
 ```
 
+
+**Priority:** Critical
+
+
+    
 ---
 
 ## Hints
