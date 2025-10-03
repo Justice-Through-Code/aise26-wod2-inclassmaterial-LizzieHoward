@@ -92,7 +92,7 @@ Team removed API key from public git repo, moved sensitive info to .env files wi
 **Share with your breakout room:**
 
 ### Crisis Response Questions:
-1. **Speed vs. Safety:** When would you choose history rewrite vs. revert? 
+1. **Speed vs. Safety:** When would you choose history rewrite vs. revert? I would do a rewrite in instances such as these, where secrets were committed. I owuld use revert for less serious situations, like I had really messed up the code and wanted to undo the changes from a previous commit.
 2. **Communication:** Who would you notify during this incident? The person in charge of security, the person who made the error and their boss and team, any higher ups deemed necessary.
 3. **Prevention:** What other security measures could prevent this? Having best practices outlined for team members to refrenece and further training if deemed needed. 
 
@@ -102,7 +102,7 @@ Team removed API key from public git repo, moved sensitive info to .env files wi
 3. **When is `git push --force` acceptable?** Only with implicit okay from team.
 
 ### Real-World Experience:
-1. **Has anyone experienced a similar incident?** 
+1. **Has anyone experienced a similar incident?** I'm sure they have.
 2. **What security practices does your workplace use?** I have used .env files before, also two factor authenitcation to access sensistive databases.
 3. **How would your team handle credential rotation?** Quarterly. 
 
