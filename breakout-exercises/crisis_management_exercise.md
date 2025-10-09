@@ -22,12 +22,12 @@
 
 Choose the correct first step:
 - [ ] A) Remove the secrets from the current code
-- [ ] B) Make the repository private
+- [X] B) Make the repository private
 - [ ] C) Rotate/revoke the compromised credentials immediately
 - [ ] D) Delete the problematic commits
 
 **Why is this the right first step?**
-_________________________________
+Because it stops the further spread of the API keys.
 
 ### Phase 2: Git History Cleanup (Next 4 minutes)
 
@@ -56,7 +56,7 @@ git rebase -i HEAD~3
 ```
 
 **Which option would you choose and why?**
-_________________________________
+Option A, it is the most conserative approach.
 
 ### Phase 3: Prevention Implementation (Last 3 minutes)
 
@@ -83,7 +83,7 @@ fi
 
 3. **Document the incident:**
 What would you write in your incident report?
-_________________________________
+Team removed API key from public git repo, moved sensitive info to .env files with a credientials requirement to access them. Also put in a test in our pull/push requests to flag any found API keys in future commits to ensure the problem doesn't occur again.
 
 ---
 
@@ -92,19 +92,19 @@ _________________________________
 **Share with your breakout room:**
 
 ### Crisis Response Questions:
-1. **Speed vs. Safety:** When would you choose history rewrite vs. revert?
-2. **Communication:** Who would you notify during this incident?
-3. **Prevention:** What other security measures could prevent this?
+1. **Speed vs. Safety:** When would you choose history rewrite vs. revert? I would do a rewrite in instances such as these, where secrets were committed. I owuld use revert for less serious situations, like I had really messed up the code and wanted to undo the changes from a previous commit.
+2. **Communication:** Who would you notify during this incident? The person in charge of security, the person who made the error and their boss and team, any higher ups deemed necessary.
+3. **Prevention:** What other security measures could prevent this? Having best practices outlined for team members to refrenece and further training if deemed needed. 
 
 ### Git Command Practice:
-1. **Have you used `git revert` vs `git rebase -i` before?**
-2. **What's the difference between `git reset` and `git revert`?**
-3. **When is `git push --force` acceptable?**
+1. **Have you used `git revert` vs `git rebase -i` before?** Yes
+2. **What's the difference between `git reset` and `git revert`?** Git reset goes back to the most previous commit, git rever you can do to any past commit.
+3. **When is `git push --force` acceptable?** Only with implicit okay from team.
 
 ### Real-World Experience:
-1. **Has anyone experienced a similar incident?**
-2. **What security practices does your workplace use?**
-3. **How would your team handle credential rotation?**
+1. **Has anyone experienced a similar incident?** I'm sure they have.
+2. **What security practices does your workplace use?** I have used .env files before, also two factor authenitcation to access sensistive databases.
+3. **How would your team handle credential rotation?** Quarterly. 
 
 ---
 

@@ -152,7 +152,7 @@ Whiteboard or outline the sequence of steps you would take to perform the merge 
 
 ### Step 4: What Would You Test? (2 minutes)
 Walk through what you would test after resolving conflicts:
-- Does user creation validate input AND save to database?
+- Does user creation validate input AND save to database? 
 - Does password hashing work with database storage?
 - Are all imports included?
 - Do all endpoints still work?
@@ -161,10 +161,10 @@ Walk through what you would test after resolving conflicts:
 
 ## Discussion Questions (Team sharing)
 
-1. **What was your strategy for combining the features?**
-2. **What conflicts would you expect and how would you resolve them?**
-3. **What would you test to make sure your merge works?**
-4. **How is an intelligent merge different from just "picking one side"?**
+1. **What was your strategy for combining the features?** Keep the best ones from each, combine those that are similar.
+2. **What conflicts would you expect and how would you resolve them?** Follow style guide, then revert to whoever wrote it.
+3. **What would you test to make sure your merge works?** git checkout
+4. **How is an intelligent merge different from just "picking one side"?** you evaulate, take the best from both, one side doesn't "win", but the tea as a whole is better and the project "wins".
 
 ---
 
